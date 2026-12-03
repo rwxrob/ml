@@ -28,9 +28,9 @@ try:
     from torch import nn
     from torch.nn import functional as F
 except ImportError as e:
-    hint = "run ./setup.sh, then use .venv/bin/python gputest.py"
+    hint = "run ./setup, then use .venv/bin/python gputest.py"
     if ".so" in str(e):
-        hint = "sudo apt install libatomic1 libgomp1 libquadmath0"
+        hint = "run ./setup to install the missing system libraries"
     fail(f"cannot import torch: {e}", hint)
 ok(f"torch {torch.__version__}")
 

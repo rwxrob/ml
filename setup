@@ -1,0 +1,40 @@
+#!/bin/sh
+set -e
+
+# Everything needed to work in this repo on Ubuntu under WSL2 with an AMD
+# Radeon RX 9070 XT: system packages (with sudo), then ./.venv with AMD's
+# ROCm build of PyTorch, then the GPU test. Safe to run again.
+
+die() {
+	echo "setup: $*" >&2
+	exit 1
+}
+
+root=$(cd -- "$(dirname -- "$0")" && { realpath . 2>/dev/null || pwd; })
+cd "$root"
+
+grep -q WSL2 /proc/sys/kernel/osrelease || die "this is only for WSL2"
+command -v apt-get >/dev/null || die "apt-get is required (Ubuntu)"
+
+index=https://stable.repo.amd.com/rocm/whl-next/
+rocm=10.2.0
+torch=2.15.0
+gpu=gfx1201 # RX 9070 XT
+
+echo "Installing system packages"
+sudo apt-get update
+# the lib* packages are what the ROCm wheels load but do not bundle
+sudo apt-get -y install build-essential curl git jq shellcheck shfmt \
+	python3 python3-dev python3-venv python3-pip python-is-python3 pipx \
+	libatomic1 libgomp1 libquadmath0
+
+echo "Installing Python packages into $root/.venv"
+[ -x .venv/bin/pip ] || python3 -m venv --clear .venv
+.venv/bin/pip install --index-url "$index" \
+	"rocm[libraries,device-$gpu]==$rocm" \
+	"torch[device-$gpu]==$torch+rocm$rocm" \
+	numpy
+.venv/bin/pip install ruff
+
+echo "Testing the GPU"
+.venv/bin/python gputest.py

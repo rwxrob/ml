@@ -1,12 +1,19 @@
-# ml
+# Machine Learning Projects
 
 Experiments with building small LLMs on an AMD Radeon RX 9070 XT under WSL2.
+
+## Setup
+
+```bash
+./setup
+```
+
+This installs the system packages with `sudo apt-get`, installs about 7 GB of
+Python packages into `.venv`, and runs the GPU test. It is safe to run again.
 
 ## GPU test
 
 ```bash
-sudo apt install libatomic1 libgomp1 libquadmath0  # once
-./setup.sh                                         # once, installs ~7 GB into .venv
 .venv/bin/python gputest.py
 ```
 
