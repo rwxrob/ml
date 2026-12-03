@@ -40,3 +40,7 @@ multiply speed, and trains a tiny GPT in fp32 and bf16.
 - If torch sees no GPU, update AMD Software: Adrenalin Edition in Windows,
   then run `wsl --shutdown`.
 - [AMD's install guide](https://rocm.docs.amd.com/en/latest/install/rocm.html)
+
+## License
+
+[Apache License 2.0](LICENSE)
